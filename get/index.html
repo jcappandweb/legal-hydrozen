@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>HydroZen — Daily Water Tracker</title>
+  <meta name="description" content="Track your water intake, get smart reminders and a daily goal that adapts to you. Free on iPhone and Android.">
+  <!-- Link previews (iMessage, WhatsApp, Slack…): crawlers don't run the redirect script, they read these. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="HydroZen">
+  <meta property="og:title" content="HydroZen — Daily Water Tracker">
+  <meta property="og:description" content="Track your water intake, get smart reminders and a daily goal that adapts to you. Free on iPhone and Android.">
+  <meta property="og:url" content="https://hydrozen.app/get/">
+  <meta property="og:image" content="https://hydrozen.app/assets/images/app_icon.png">
+  <meta property="og:image:width" content="512">
+  <meta property="og:image:height" content="512">
+  <meta name="twitter:card" content="summary">
+  <script>
+    // hydrozen.app/get — one permanent link for in-app shares, QR codes, bios and ads.
+    // iOS → App Store, Android → Google Play, anything else → landing page (never a dead end).
+    // UTM params are passed through: utm_* to Play and the landing page, ct (= utm_campaign) to the App Store.
+    (function () {
+      // Flip to true once the App Store listing is public. Until then iOS visitors get the landing page.
+      var IOS_LIVE = false;
+      var APP_STORE = 'https://apps.apple.com/app/id6829430856';
+      var PLAY = 'https://play.google.com/store/apps/details?id=com.jcappandweb.hydrozen';
+      var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+
+      var params = new URLSearchParams(window.location.search);
+      var ua = navigator.userAgent || '';
+      // iPadOS 13+ reports as a Mac; a touch screen gives it away.
+      var isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      var isAndroid = /Android/.test(ua);
+
+      function withUtm(base) {
+        var url = new URL(base, window.location.origin);
+        UTM_KEYS.forEach(function (k) {
+          var v = params.get(k);
+          if (v) url.searchParams.set(k, v);
+        });
+        return url.toString();
+      }
+
+      // Play Console reads the top-level utm_*; Firebase install attribution reads only the
+      // Install Referrer, which Play fills from the URL-encoded `referrer` param. Send both.
+      function forPlay() {
+        var url = new URL(withUtm(PLAY));
+        var referrer = new URLSearchParams();
+        UTM_KEYS.forEach(function (k) {
+          var v = params.get(k);
+          if (v) referrer.set(k, v);
+        });
+        if (referrer.toString()) url.searchParams.set('referrer', referrer.toString());
+        return url.toString();
+      }
+
+      var target;
+      if (isAndroid) {
+        target = forPlay();
+      } else if (isIOS && IOS_LIVE) {
+        // App Store ignores utm_*; campaign goes in ct. Add pt (provider token) once ASC Analytics allows it.
+        var url = new URL(APP_STORE);
+        var campaign = params.get('utm_campaign');
+        if (campaign) url.searchParams.set('ct', campaign);
+        url.searchParams.set('mt', '8');
+        target = url.toString();
+      } else {
+        target = withUtm('/');
+      }
+      // replace(): the back button returns to the sharing app, not to this redirect.
+      window.location.replace(target);
+    })();
+  </script>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #F0F8FF; color: #0D1B2A;
+           display: flex; min-height: 100vh; align-items: center; justify-content: center; margin: 0; text-align: center; }
+    a { display: block; margin: 0.8rem auto; padding: 0.8rem 1.6rem; border-radius: 50px; background: #039BE5;
+        color: #fff; text-decoration: none; max-width: 16rem; }
+  </style>
+</head>
+<body>
+  <!-- Shown only if JavaScript is off or the redirect fails. -->
+  <main>
+    <h1>HydroZen</h1>
+    <a href="https://play.google.com/store/apps/details?id=com.jcappandweb.hydrozen">Google Play</a>
+    <a href="/">hydrozen.app</a>
+  </main>
+</body>
+</html>
